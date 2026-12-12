@@ -113,6 +113,8 @@ Replaces `private.seed_default_categories` so new users get the banknote palette
 
 ## Migration 10: wipe my data (`20261212110000_reset_my_data.sql`)
 
+**Status: applied 2026-12-12** to the live project via the MCP, with Barath's yes. Row counts before and after were identical (it only creates the function). Security advisor adds the expected WARN `authenticated_security_definer_function_executable` for `reset_my_data`, like the three PIN functions.
+
 `public.reset_my_data('RESET')` (SECURITY DEFINER, `search_path = ''`, executable by `authenticated` only) deletes every financial record the caller owns in one transaction, children before parents (goals before their contributions, so the "goal can't go below zero" rule never fires), replaces the wipe's per-row audit entries with one `workspace`/`reset` entry, reseeds the default categories and sets onboarding back to step 1. Keeps the login, profile preferences, device PINs, push subscriptions and earlier audit history. Tested in `tests/integration/reset-my-data.test.ts` against the full sample data, including that another user's rows survive. **Status: written, not applied to the hosted project.**
 
 ## Tests

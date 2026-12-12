@@ -100,10 +100,12 @@ The database tests run in-memory PGlite, not a hosted Supabase project. The live
 
 ## 12 Dec 2026: push, resets, phone fixes
 
+**Deployed to production 12 Dec** (finsight-8ng6sxyxy → finsightapp.vercel.app), with the four push/scheduler env vars added on Vercel and both daily notifier schedules registered. Code on GitHub: github.com/Barathchander88/finsight (public).
+
 - **Search crash fixed:** the command palette rendered cmdk items without a `<Command>` root, so tapping Search threw "reading 'subscribe'" and showed the error page. Browser test `search opens and jumps to a page`.
 - **Phone top bar:** search is an icon button below `sm`; the palette opens near the top on phones.
 - **Sideways scroll fixed:** Settings (grid column sized to the section tabs) and Spend (`fieldset` min-content width; fixed globally in `globals.css`). Browser test `no page scrolls sideways` covers all 20 preview pages at desktop and Pixel 7 sizes.
 - **Web push while closed:** Settings → Notifications → "Notify me on this device" (+ Send a test, Turn off). Scheduled notifier at 09:00/19:00 IST; ≤3 alerts are sent separately, more become one summary; gone devices are removed. Service worker shows the notification and opens its page when tapped. Migration 9 applied.
 - **Reset this phone:** signs out here, removes this device's PIN and push subscription, clears `finsight:*` local settings and caches. No database change.
-- **Wipe my data:** type RESET; `reset_my_data()` (migration 10, not applied yet) wipes all records, restores default categories, restarts onboarding; login, preferences and PIN stay.
+- **Wipe my data:** type RESET; `reset_my_data()` (migration 10, applied 12 Dec) wipes all records, restores default categories, restarts onboarding; login, preferences and PIN stay.
 - Checks: tsc + eslint clean; Vitest 625 passed (44 files), coverage 95.44/88.75/96.92/97.17; Playwright 78 passed; `next build` passes.

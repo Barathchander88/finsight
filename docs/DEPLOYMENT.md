@@ -28,7 +28,7 @@ by `pnpm test`. They must be applied **in order**, once:
 | `20261210202113_security_and_audit.sql`   | forced RLS, audit log, grants                                                                                                         |
 | `20261211100000_ledger_operations.sql`    | transfer/payment/import RPCs, income records, debt payments, goal trigger, notification dedupe                                        |
 | `20261211120000_lock_rls_auto_enable.sql` | revokes API EXECUTE on Supabase's own `public.rls_auto_enable()` helper (no-op if absent)                                             |
-| `20261211130000_device_pins.sql`          | app-lock PINs per phone: `device_pins` + `set/verify/remove_device_pin` (bcrypt, 5-try lockout). **Not applied yet: needs approval.** |
+| `20261211130000_device_pins.sql`          | app-lock PINs per phone: `device_pins` + `set/verify/remove_device_pin` (bcrypt, 5-try lockout). **Applied 2026-12-11.** |
 
 ```bash
 supabase link --project-ref <ref>      # asks for the database password

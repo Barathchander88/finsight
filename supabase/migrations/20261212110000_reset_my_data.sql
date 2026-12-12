@@ -12,7 +12,8 @@
 -- audit log; every statement is limited to auth.uid(), so it can never touch
 -- another user's rows. Not callable by signed-out visitors.
 --
--- Status: written, NOT applied. Needs Barath's yes before it runs anywhere live.
+-- Applied to the hosted project (bkqrspmtvbdwfrovecvr) on 2026-12-12 via the
+-- Supabase MCP, with Barath's yes. Row counts unchanged (function only).
 
 create or replace function public.reset_my_data(p_confirm text)
 returns void
