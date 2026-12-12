@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.finsight.mobile",
+      "sha256_cert_fingerprints": ["B1:97:89:49:B1:C4:00:EE:05:1B:48:E6:3F:6E:57:67:58:36:EE:D3:AC:81:68:9E:A5:AF:0F:02:A2:EC:BC:C7"]
+    }
+  }
+]

@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * FinSight design tokens — "the private-bank statement".
+ * Deep navy ink on cool paper; figures set in a serif with lining tabular
+ * numerals; semantic colours carry meaning (income, expense, savings,
+ * investments, warning) and are always paired with an icon or word.
+ * See docs/DESIGN.md.
+ */
+
+@theme inline {
+  --font-sans: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+  --font-figure: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-income: var(--income);
+  --color-income-soft: var(--income-soft);
+  --color-expense: var(--expense);
+  --color-expense-soft: var(--expense-soft);
+  --color-savings: var(--savings);
+  --color-savings-soft: var(--savings-soft);
+  --color-invest: var(--invest);
+  --color-invest-soft: var(--invest-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-rule: var(--rule);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-other: var(--chart-other);
+  --color-lavender: var(--lavender);
+  --color-lavender-soft: var(--lavender-soft);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-card: 0 1px 0 0 var(--card-edge), 0 1px 2px -1px rgb(14 26 47 / 0.06), 0 8px 24px -16px rgb(14 26 47 / 0.12);
+  --shadow-float: 0 12px 40px -12px rgb(8 16 32 / 0.35);
+}
+
+:root {
+  /* "Banknote" direction: see docs/DESIGN_DIRECTION.md. */
+  --radius: 0.75rem;
+
+  --ink: #241e4e;
+  --paper: #eeeeea;
+  --background: #eeeeea;
+  --foreground: #241e4e;
+  --card: #fbfbf9;
+  --card-foreground: #241e4e;
+  --card-edge: rgb(36 30 78 / 0.07);
+  --popover: #fbfbf9;
+  --popover-foreground: #241e4e;
+  --primary: #241e4e;
+  --primary-foreground: #fbfbf9;
+  --secondary: #e4e2ef;
+  --secondary-foreground: #241e4e;
+  --muted: #e6e6e1;
+  --muted-foreground: #5b5677;
+  --accent: #d9d2f2;
+  --accent-foreground: #241e4e;
+  --destructive: #b8312c;
+  --border: rgb(36 30 78 / 0.12);
+  --input: rgb(36 30 78 / 0.2);
+  --ring: #6a58b8;
+  --rule: rgb(36 30 78 / 0.1);
+  --lavender: #6a58b8;
+  --lavender-soft: #d9d2f2;
+  --guilloche: rgb(106 88 184 / 0.22);
+
+  --income: #0a7a54;
+  --income-soft: #dcefe6;
+  --expense: #b8312c;
+  --expense-soft: #f6e3e1;
+  --savings: #1f8fc6;
+  --savings-soft: #dcecf6;
+  --invest: #6a58b8;
+  --invest-soft: #e6e1f6;
+  --warning: #8f5f00;
+  --warning-soft: #f6ecd2;
+
+  /* Banknote categorical order, validated light on #FBFBF9 (all checks pass). Fixed order, never cycled. */
+  --chart-1: #1f8fc6;
+  --chart-2: #a3522a;
+  --chart-3: #6a58b8;
+  --chart-4: #a87c00;
+  --chart-5: #b8236f;
+  --chart-6: #5e8a1a;
+  --chart-other: #7e8279;
+
+  --sidebar: #241e4e;
+  --sidebar-foreground: #e4def8;
+  --sidebar-muted: #a49cc9;
+  --sidebar-primary: #b3a6f0;
+  --sidebar-primary-foreground: #1a1636;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.09);
+  --sidebar-ring: #b3a6f0;
+}
+
+.dark {
+  --ink: #ece8fa;
+  --paper: #141129;
+  --background: #141129;
+  --foreground: #ece8fa;
+  --card: #1a1636;
+  --card-foreground: #ece8fa;
+  --card-edge: rgb(255 255 255 / 0.05);
+  --popover: #1e1a3d;
+  --popover-foreground: #ece8fa;
+  --primary: #ece8fa;
+  --primary-foreground: #1a1636;
+  --secondary: #241f47;
+  --secondary-foreground: #ece8fa;
+  --muted: #1f1b3f;
+  --muted-foreground: #a9a2cc;
+  --accent: #2c2658;
+  --accent-foreground: #ece8fa;
+  --destructive: #f08a80;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #b3a6f0;
+  --rule: rgb(255 255 255 / 0.08);
+  --lavender: #b3a6f0;
+  --lavender-soft: #2c2658;
+  --guilloche: rgb(179 166 240 / 0.16);
+
+  --income: #49c795;
+  --income-soft: rgb(73 199 149 / 0.13);
+  --expense: #f08a80;
+  --expense-soft: rgb(240 138 128 / 0.13);
+  --savings: #4a9fd6;
+  --savings-soft: rgb(74 159 214 / 0.14);
+  --invest: #9a88e4;
+  --invest-soft: rgb(154 136 228 / 0.14);
+  --warning: #e0ac45;
+  --warning-soft: rgb(224 172 69 / 0.13);
+
+  /* Banknote order, validated dark on #1A1636 (all checks pass). */
+  --chart-1: #4a9fd6;
+  --chart-2: #cf7648;
+  --chart-3: #9a88e4;
+  --chart-4: #c4921a;
+  --chart-5: #dd5296;
+  --chart-6: #78a834;
+  --chart-other: #8d9088;
+
+  --sidebar: #0f0c22;
+  --sidebar-foreground: #ddd7f5;
+  --sidebar-muted: #8f88b5;
+  --sidebar-primary: #b3a6f0;
+  --sidebar-primary-foreground: #141129;
+  --sidebar-accent: rgb(255 255 255 / 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-ring: #b3a6f0;
+}
+
+@layer base {
+  /* Browsers give fieldsets min-inline-size: min-content, so a sideways-scrolling
+     chip row inside one would widen the whole page on a phone. */
+  fieldset {
+    min-inline-size: 0;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-variation-settings: "wdth" 100;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ring) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Figures: Anek Latin, slightly condensed, lining + tabular so money aligns digit for digit. */
+  .figure {
+    font-family: var(--font-figure);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-variation-settings: "wdth" 84;
+    letter-spacing: -0.005em;
+  }
+  /* The hero figure: the one bold moment (Safe to spend). */
+  .figure-hero {
+    font-family: var(--font-figure);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-variation-settings: "wdth" 75;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  h1,
+  h2,
+  .font-heading {
+    font-variation-settings: "wdth" 90;
+  }
+  /* Guilloché security print, drawn from repeating radial rings (no image). */
+  .guilloche {
+    background-image:
+      repeating-radial-gradient(circle at 88% 30%, transparent 0 9px, var(--guilloche) 9px 10px),
+      repeating-radial-gradient(circle at 70% 120%, transparent 0 13px, var(--guilloche) 13px 14px);
+  }
+  .tabular {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Ruled ledger lines used in calculation slips and statements. */
+  .ledger-rule {
+    background-image: linear-gradient(to right, var(--rule) 50%, transparent 0);
+    background-size: 6px 1px;
+    background-repeat: repeat-x;
+    height: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

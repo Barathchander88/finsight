@@ -1,0 +1,12 @@
+# Never upload local secrets, tooling or build/test output.
+.env
+.env.*
+!.env.example
+.mcp.json
+.claude
+node_modules
+.next
+coverage
+test-results
+playwright-report
+tsconfig.tsbuildinfo
