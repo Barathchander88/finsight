@@ -49,3 +49,6 @@ next-env.d.ts
 .mcp.json
 /.claude/
 /playwright/.cache
+
+# supabase link settings (local only)
+supabase/.temp/
