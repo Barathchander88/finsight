@@ -98,6 +98,14 @@ The database tests run in-memory PGlite, not a hosted Supabase project. The live
 - App lock: the proxy trusts the `fs_pin` hint cookie, so clearing only that cookie shows locked pages (saves are still refused). The onboarding actions in `src/actions/setup.ts` don't check the lock yet. The PIN is per phone and browser: clearing site data means signing in again.
 - The service worker serves only the offline page; nothing is readable offline and spends can't be queued offline.
 
+## 13 Dec 2026: public home page and search basics
+
+- **`/` is now a public home page** for signed-out visitors (`src/app/page.tsx`, static); signed-in people still go straight to the Overview (`src/proxy.ts`). Sections: the promise with a sample Safe to spend and its working, the four decision tools, three phone screens from the preview (fictional records, `public/landing/*.webp`), the everyday ledger, privacy, India, questions, and a closing call to action.
+- **Search:** only `/` and `/whats-new` are indexable (`robots: index`); every other page keeps the root `noindex`. `src/app/robots.ts` (disallows `/api/` and `/preview`), `src/app/sitemap.ts` (the two public pages), canonical links, `metadataBase` = `https://finsightapp.vercel.app` (`src/lib/site.ts`), Open Graph image `src/app/opengraph-image.png` (1200×630, sample figures), JSON-LD `SoftwareApplication` (creator Viborithm Nexus) + `FAQPage` matching the visible questions.
+- **Deviation:** the home page's Safe to spend figures are a fixed, labelled sample ("Sample figures, worked out by fixed rules"), the same numbers the preview Overview shows, not calculated at request time. It's a static marketing page with no user data; the in-app rule (every figure from the calculators) still holds.
+- Not done (Barath's choice/accounts): Google Search Console / Bing Webmaster verification and sitemap submission.
+- Checks: tsc + eslint clean; Vitest 633 passed; e2e `home` + `updates` + `smoke` 30 passed (3 new); `next build` passes with `/` prerendered static; no sideways scroll at 390 px; light and dark checked by screenshot.
+
 ## 13 Dec 2026: notification pop-up and update notices
 
 - **Turn on notifications pop-up:** signed-in phones that can get notifications but don't yet see "Don't miss a bill" (Turn on notifications / Maybe later) a few seconds after opening. Maybe later brings it back after 3 days, at most 3 times (`src/lib/push/prompt.ts`, per device in localStorage), and leaves one reminder in the bell per month if no device of the user has notifications (`remindPushLaterAction`, link `/settings?section=notifications`). Not shown in the preview or on Settings.

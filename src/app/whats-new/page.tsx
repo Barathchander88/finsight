@@ -4,7 +4,13 @@ import { BuiltBy } from "@/components/brand/built-by";
 import { Logo } from "@/components/brand/logo";
 import { CURRENT_RELEASE, RELEASES } from "@/lib/releases";
 
-export const metadata: Metadata = { title: "What's new" };
+/** Public and indexable, like the home page. */
+export const metadata: Metadata = {
+  title: "What's new",
+  description: "Every FinSight release, newest first: what changed and when.",
+  alternates: { canonical: "/whats-new" },
+  robots: { index: true, follow: true },
+};
 
 /** Every FinSight release, newest first. Static: no personal data. */
 export default function WhatsNewPage() {
