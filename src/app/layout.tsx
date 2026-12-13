@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Latin } from "next/font/google";
 import { Providers } from "@/components/providers/providers";
 import { ServiceWorker } from "@/components/pwa/service-worker";
+import { UpdateWatcher } from "@/components/pwa/update-watcher";
 import "./globals.css";
 
 /** Anek Latin by Ek Type (Mumbai): one family, width axis for condensed figures. */
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-background font-sans text-foreground">
         <Providers>{children}</Providers>
         <ServiceWorker enabled={process.env.NODE_ENV === "production" || process.env.FINSIGHT_ENABLE_SW === "1"} />
+        <UpdateWatcher enabled={process.env.NODE_ENV === "production" || process.env.FINSIGHT_ENABLE_SW === "1"} />
       </body>
     </html>
   );

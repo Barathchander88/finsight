@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Workspace } from "@/lib/workspace/types";
+import { releaseNotification } from "@/lib/releases";
 import { workspaceNotifications } from "./from-workspace";
 
 export interface InsertedNotification {
@@ -19,14 +20,15 @@ const COLUMNS = "id, kind, title, body, link";
  * inbox (`dedupe_key` makes each appear once, however often this runs), and
  * returns exactly the rows that were added. Used by the in-app check and by
  * the scheduled notifier, which pushes the returned rows to the user's phones.
+ * Includes the current release's "What's new" notice (src/lib/releases.ts),
+ * once per user.
  */
 export async function insertDueNotifications(
   supabase: SupabaseClient,
   userId: string,
   workspace: Workspace,
 ): Promise<{ ok: true; added: InsertedNotification[] } | { ok: false; error: string }> {
-  const candidates = workspaceNotifications(workspace);
-  if (candidates.length === 0) return { ok: true, added: [] };
+  const candidates = [...workspaceNotifications(workspace), releaseNotification()];
 
   const keys = candidates.map((c) => c.dedupeKey);
   const { data: existing, error: readError } = await supabase

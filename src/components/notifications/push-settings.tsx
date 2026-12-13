@@ -6,25 +6,10 @@ import { toast } from "sonner";
 import { useOptionalAppPrefs } from "@/components/layout/app-prefs";
 import { PREVIEW_NOT_SAVED } from "@/components/shared/use-server-action";
 import { Button } from "@/components/ui/button";
-import { removePushSubscriptionAction, savePushSubscriptionAction, sendTestPushAction } from "@/actions/push";
+import { removePushSubscriptionAction, sendTestPushAction } from "@/actions/push";
+import { currentRegistration, enablePush, type PushState, pushState } from "@/lib/push/client";
 
-type State = "checking" | "unsupported" | "no-worker" | "blocked" | "off" | "on";
-
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
-
-/** The VAPID public key as the bytes PushManager.subscribe wants. */
-function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
-  const padded = (base64url + "=".repeat((4 - (base64url.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(padded);
-  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
-  return bytes;
-}
-
-async function currentRegistration(): Promise<ServiceWorkerRegistration | null> {
-  if (!("serviceWorker" in navigator)) return null;
-  return (await navigator.serviceWorker.getRegistration()) ?? null;
-}
+type State = "checking" | PushState;
 
 /**
  * "Notify me on this phone": push notifications that arrive while FinSight is
@@ -37,21 +22,7 @@ export function PushSettings() {
   const [busy, setBusy] = useState<"on" | "off" | "test" | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator) || !PUBLIC_KEY) {
-      setState("unsupported");
-      return;
-    }
-    if (Notification.permission === "denied") {
-      setState("blocked");
-      return;
-    }
-    const registration = await currentRegistration();
-    if (!registration) {
-      setState("no-worker");
-      return;
-    }
-    const subscription = await registration.pushManager.getSubscription();
-    setState(subscription && Notification.permission === "granted" ? "on" : "off");
+    setState(await pushState());
   }, []);
 
   useEffect(() => {
@@ -63,27 +34,11 @@ export function PushSettings() {
   const turnOn = async () => {
     if (preview) return void toast.info(PREVIEW_NOT_SAVED);
     setBusy("on");
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        toast.error(
-          permission === "denied" ? "Notifications are blocked for FinSight in this browser's settings." : "Notifications weren't allowed.",
-        );
-        return;
-      }
-      const registration = await navigator.serviceWorker.ready;
-      const existing = await registration.pushManager.getSubscription();
-      const subscription =
-        existing ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY) }));
-      const result = await savePushSubscriptionAction(subscription.toJSON(), navigator.userAgent);
-      if (result.ok) toast.success(result.message ?? "Notifications are on");
-      else toast.error(result.error);
-    } catch {
-      toast.error("This browser couldn't turn on notifications. Try again in the installed app.");
-    } finally {
-      setBusy(null);
-      void refresh();
-    }
+    const result = await enablePush();
+    if (result.ok) toast.success(result.message);
+    else toast.error(result.error);
+    setBusy(null);
+    void refresh();
   };
 
   const turnOff = async () => {

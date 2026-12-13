@@ -98,6 +98,13 @@ The database tests run in-memory PGlite, not a hosted Supabase project. The live
 - App lock: the proxy trusts the `fs_pin` hint cookie, so clearing only that cookie shows locked pages (saves are still refused). The onboarding actions in `src/actions/setup.ts` don't check the lock yet. The PIN is per phone and browser: clearing site data means signing in again.
 - The service worker serves only the offline page; nothing is readable offline and spends can't be queued offline.
 
+## 13 Dec 2026: notification pop-up and update notices
+
+- **Turn on notifications pop-up:** signed-in phones that can get notifications but don't yet see "Don't miss a bill" (Turn on notifications / Maybe later) a few seconds after opening. Maybe later brings it back after 3 days, at most 3 times (`src/lib/push/prompt.ts`, per device in localStorage), and leaves one reminder in the bell per month if no device of the user has notifications (`remindPushLaterAction`, link `/settings?section=notifications`). Not shown in the preview or on Settings.
+- **New version pop-up:** `UpdateWatcher` compares the page's version with `/api/version` (public, no-store) on open, on return and every 30 min; Update now reloads. Versions come from `src/lib/releases.ts`; each release also adds one "What's new" bell notice per user (kind `system`, dedupe `release:<version>`) that the scheduled notifier pushes. `/whats-new` lists releases.
+- Push enable code shared by Settings and the pop-up (`src/lib/push/client.ts`). No database change.
+- Checks: tsc + eslint clean; Vitest 633 passed (45 files); Playwright 81 passed + 1 timing failure under full parallel load that passes alone (no page scrolls sideways); update pop-up tested on a local production build (10/10, phone + desktop).
+
 ## 12 Dec 2026: push, resets, phone fixes
 
 **Deployed to production 12 Dec** (finsight-8ng6sxyxy → finsightapp.vercel.app), with the four push/scheduler env vars added on Vercel and both daily notifier schedules registered. Code on GitHub: github.com/Barathchander88/finsight (public).

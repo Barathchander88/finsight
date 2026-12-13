@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, Laptop, Loader2, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -93,6 +93,12 @@ const TIMEZONES = [
 const SAMPLE_DATE = "2026-04-01" as IsoDate;
 
 export function SettingsView({ profile, email, aiConfigured = false }: { profile: Profile; email: string | null; aiConfigured?: boolean }) {
+  // Links such as /settings?section=notifications (from a bell reminder) open at that section.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("section");
+    if (id && SECTIONS.some((s) => s.id === id)) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, []);
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <nav aria-label="Settings sections" className="lg:sticky lg:top-24 lg:self-start">

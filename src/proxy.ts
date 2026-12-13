@@ -89,6 +89,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except static assets and image optimisation.
-    "/((?!_next/static|_next/image|\\.well-known/|download/|api/cron/|favicon.ico|icon.svg|apple-icon.png|robots.txt|sw.js|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|\\.well-known/|download/|api/cron/|api/version|favicon.ico|icon.svg|apple-icon.png|robots.txt|sw.js|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

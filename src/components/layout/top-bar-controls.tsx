@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { AccountOption, CategoryOptions } from "@/components/forms/picker-types";
+import { NotificationPrompt } from "@/components/notifications/notification-prompt";
 import type { AppNotification } from "@/lib/data/rows";
 import { isPeriodPreset } from "@/lib/finance/periods";
 import { type AppPrefs, AppPrefsProvider } from "./app-prefs";
@@ -48,6 +49,7 @@ export function TopBarControls({
       <NotificationsPopover notifications={notifications} preview={prefs.preview} />
       <UserMenu name={user.name} email={user.email} preview={prefs.preview} />
       {!prefs.preview && <ThemeSync theme={theme} />}
+      {!prefs.preview && <NotificationPrompt />}
     </AppPrefsProvider>
   );
 }

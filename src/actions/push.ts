@@ -2,11 +2,14 @@
 
 /**
  * Push notifications for this device: turn on (store the browser's push
- * subscription), turn off, and send a test. The scheduled notifier
- * (/api/cron/notify) sends the real alerts.
+ * subscription), turn off, send a test, and the in-app reminder for people
+ * who chose "Maybe later". The scheduled notifier (/api/cron/notify) sends the
+ * real alerts.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { revalidatePath } from "next/cache";
 import { testPayload } from "@/lib/push/payload";
+import { PUSH_SETTINGS_LINK } from "@/lib/push/prompt";
 import { pushConfigured, sendToUser } from "@/lib/push/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/validation/common";
@@ -56,5 +59,33 @@ export async function sendTestPushAction(): Promise<ActionResult<{ sent: number 
     if (result.devices === 0) return { ok: false, error: "No device has notifications turned on yet." };
     if (result.sent === 0) return { ok: false, error: "The test couldn't be delivered. Turn notifications off and on again." };
     return ok(result.sent === 1 ? "Test sent" : `Test sent to ${result.sent} devices`, { sent: result.sent });
+  });
+}
+
+/**
+ * "Maybe later" on the pop-up: if none of this user's devices gets
+ * notifications, leave one reminder in the bell. At most one a month
+ * (dedupe_key push-reminder:YYYY-MM).
+ */
+export async function remindPushLaterAction(): Promise<ActionResult<{ added: boolean }>> {
+  return withUser(async ({ user, supabase }) => {
+    const { count, error: countError } = await supabase
+      .from("push_subscriptions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+    if (countError) return { ok: false, error: "Couldn't check your devices." };
+    if ((count ?? 0) > 0) return ok("Another device already gets notifications", { added: false });
+
+    const { error } = await supabase.from("notifications").insert({
+      user_id: user.id,
+      kind: "system",
+      title: "Turn on notifications to get more from FinSight",
+      body: "You're missing bill reminders, budget alerts and pay alerts while the app is closed. Tap here and choose Turn on notifications.",
+      link: PUSH_SETTINGS_LINK,
+      dedupe_key: `push-reminder:${new Date().toISOString().slice(0, 7)}`,
+    });
+    if (error && error.code !== "23505") return { ok: false, error: "Couldn't save the reminder." };
+    if (!error) revalidatePath("/", "layout");
+    return ok("Reminder saved", { added: !error });
   });
 }

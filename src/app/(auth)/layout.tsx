@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           Income, spending, savings and net worth from your own records. Every figure opens to show its sum.
         </p>
 
-        <figure className="mt-10 w-full max-w-md rounded-2xl bg-white p-5 text-[13px] text-ink shadow-float">
+        <figure className="mt-10 w-full max-w-md rounded-2xl bg-white p-5 text-[13px] text-ink shadow-float [--foreground:#241e4e] [--ink:#241e4e] [--muted-foreground:#5b5677] [--rule:rgb(36_30_78/0.1)]">
           <figcaption className="flex items-center justify-between border-b border-dashed border-rule pb-3">
             <span className="font-semibold">Net savings · December</span>
             <span className="text-xs text-muted-foreground">How this is calculated</span>

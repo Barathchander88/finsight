@@ -98,10 +98,10 @@ run the checks in §5 against it, then promote to Production.
 ## Live deployment (11 Dec 2026)
 
 - Vercel project `finsight` (team "BARATH CHANDER 's projects", `prj_IJoU2xvrhkGIplVFFkXiO4TkB2kO`), Node 24.x, deployed from this folder with the CLI (`.vercel/project.json` links it; there is no git).
-- Production URL: https://finsightapp.vercel.app (since 12 Dec; https://finsight-omega-seven.vercel.app still serves the same deployment, for Android app 1.0.0)
+- Production URL: https://finsightapp.vercel.app (since 12 Dec). The old https://finsight-omega-seven.vercel.app alias was removed on 13 Dec (404); Android app 1.0.0 pointed there, so use 1.0.1+ from /download. The team address finsight-barath-chander-s-projects.vercel.app forwards to finsightapp (vercel.json redirects, except /api/).
 - Environment (production + preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (https://finsightapp.vercel.app), and `SUPABASE_SECRET_KEY` + `FINSIGHT_UNLOCK_SECRET` as Sensitive. AI variables are not set.
 - `.vercelignore` keeps `.env*`, `.mcp.json`, `.claude`, test and build output out of the upload.
-- Supabase Auth → URL Configuration needs Site URL = https://finsightapp.vercel.app and both `https://finsightapp.vercel.app/**` and `https://finsight-omega-seven.vercel.app/**` in Redirect URLs (localhost kept for development).
+- Supabase Auth → URL Configuration needs Site URL = https://finsightapp.vercel.app and `https://finsightapp.vercel.app/**` in Redirect URLs (localhost kept for development).
 - Redeploy: `vercel deploy --prod` from this folder (needs a Vercel token or `vercel login`). After rotating the Supabase secret key, update `SUPABASE_SECRET_KEY` in the Vercel project and redeploy.
 
 ## Web push and the scheduled notifier (12 Dec 2026)
@@ -109,3 +109,19 @@ run the checks in §5 against it, then promote to Production.
 - Vercel env (production + preview): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (plain), `VAPID_PRIVATE_KEY` and `CRON_SECRET` (Sensitive). Values for this project are in `.env.local`.
 - `vercel.json` schedules `/api/cron/notify` at 03:30 UTC (09:00 IST) and `/api/cron/notify/evening` at 13:30 UTC (19:00 IST). On the Hobby plan Vercel may start a run up to an hour late.
 - The route answers 401 unless `Authorization: Bearer $CRON_SECRET`; it uses the service-role key to read each onboarded user's records, adds due alerts to their inbox and pushes the new ones (`src/lib/push/`). The response holds counts only.
+
+## Announcing a new version (in-app update notice)
+
+The installed Android app and the home-screen web app load the live site, so every
+deploy reaches users the next time they open FinSight; no reinstall. A new APK is
+only needed when the Android wrapper changes (name, icon, splash, package), signed
+with the same key in `finsight-android/signing/`.
+
+To announce a release, add an entry at the top of `src/lib/releases.ts`
+(version `YYYY.MM.DD`, `.2` for a second one that day), then deploy:
+- open apps on the old version show "A new version of FinSight is ready"
+  (checked on open, on return to the app, and every 30 minutes) with Update now / Later;
+- each user gets one "What's new" notice in the bell, and phones with notifications
+  on get it as a push at the next scheduled check (9 AM / 7 PM IST);
+- `/whats-new` lists every release.
+A deploy without a new entry updates silently.

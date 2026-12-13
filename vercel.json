@@ -1,7 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/cron/notify", "schedule": "30 3 * * *" },
-    { "path": "/api/cron/notify/evening", "schedule": "30 13 * * *" }
+    {
+      "path": "/api/cron/notify",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/notify/evening",
+      "schedule": "30 13 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "finsight-barath-chander-s-projects.vercel.app"
+        }
+      ],
+      "destination": "https://finsightapp.vercel.app/:path",
+      "permanent": true
+    }
   ]
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NotificationPrompt } from "@/components/notifications/notification-prompt";
 
 /** A focused, phone-sized frame for the spend screen: no sidebar, no top bar. */
 export function SpendShell({ children }: { children: ReactNode }) {
@@ -8,6 +9,7 @@ export function SpendShell({ children }: { children: ReactNode }) {
         <h1 className="sr-only">Add a spend</h1>
         {children}
       </main>
+      <NotificationPrompt />
     </div>
   );
 }
