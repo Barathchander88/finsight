@@ -124,7 +124,7 @@ const JSON_LD = {
     {
       "@type": "SoftwareApplication",
       name: "FinSight",
-      url: `${PUBLIC_ORIGIN}/`,
+      url: PUBLIC_ORIGIN,
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web, Android, iOS",
       description: SITE_SUMMARY,

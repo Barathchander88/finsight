@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BuiltBy } from "@/components/brand/built-by";
 import { Logo } from "@/components/brand/logo";
 import { CURRENT_RELEASE, RELEASES } from "@/lib/releases";
+import { SHARE_IMAGE } from "@/lib/site";
 
 /** Public and indexable, like the home page. */
 export const metadata: Metadata = {
@@ -10,6 +11,15 @@ export const metadata: Metadata = {
   description: "Every FinSight release, newest first: what changed and when.",
   alternates: { canonical: "/whats-new" },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: "What's new · FinSight",
+    description: "Every FinSight release, newest first: what changed and when.",
+    url: "/whats-new",
+    images: [SHARE_IMAGE],
+    siteName: "FinSight",
+    locale: "en_IN",
+    type: "website",
+  },
 };
 
 /** Every FinSight release, newest first. Static: no personal data. */

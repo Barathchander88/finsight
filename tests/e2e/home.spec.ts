@@ -17,9 +17,12 @@ test("visitors get the public home page, open to search engines", async ({ page,
   await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /opengraph-image/);
   await expect(page.getByTestId("built-by")).toHaveText("Built by Viborithm Nexus");
 
+  // One form of the home address everywhere: canonical, og:url, structured data, sitemap.
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://finsightapp.vercel.app");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
   const types = ld["@graph"].map((node: { "@type": string }) => node["@type"]);
   expect(types).toEqual(["SoftwareApplication", "FAQPage"]);
+  expect(ld["@graph"][0].url).toBe("https://finsightapp.vercel.app");
   // Every FAQ answer in the structured data is also on the page.
   for (const q of ld["@graph"][1].mainEntity) await expect(page.getByText(q.name, { exact: true })).toBeVisible();
 
@@ -33,6 +36,9 @@ test("private and sign-in pages stay out of search", async ({ page, request }) =
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await page.goto("/whats-new");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://finsightapp.vercel.app/whats-new");
+  // Setting openGraph on a page replaces the inherited share image, so check it survived.
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image\.png/);
 });
 
 test("robots.txt and the sitemap list only public pages", async ({ request }) => {
@@ -43,5 +49,5 @@ test("robots.txt and the sitemap list only public pages", async ({ request }) =>
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(urls).toEqual(["https://finsightapp.vercel.app/", "https://finsightapp.vercel.app/whats-new"]);
+  expect(urls).toEqual(["https://finsightapp.vercel.app", "https://finsightapp.vercel.app/whats-new"]);
 });
