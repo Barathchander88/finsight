@@ -1,5 +1,7 @@
 # FinSight — personal finance analyst
 
+Built by **Viborithm Nexus**, an AI engineering and product innovation studio.
+
 FinSight shows where your money stands (income, spending, savings, net worth and what's coming up) calculated only from your own records, with every figure able to show the sum behind it. India first: INR, Indian digit grouping (₹1,23,456.78), Asia/Kolkata, April–March financial year.
 
 This repository is at **Phase 1, Product Foundation** (PRD §30). See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for exactly what works, what is a placeholder, and what's next.

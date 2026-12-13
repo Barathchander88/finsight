@@ -4,8 +4,16 @@ test("What's new lists the releases", async ({ page }) => {
   await page.goto("/whats-new");
   await expect(page.getByRole("heading", { name: "What's new" })).toBeVisible();
   await expect(page.getByText("Latest")).toBeVisible();
+  await expect(page.getByTestId("built-by")).toHaveText("Built by Viborithm Nexus");
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("sign-in credits the studio, as plain text", async ({ page }) => {
+  await page.goto("/sign-in");
+  const credit = page.getByTestId("built-by");
+  await expect(credit).toHaveText("Built by Viborithm Nexus");
+  await expect(credit.locator("a")).toHaveCount(0);
 });
 
 test("the version route is public and never cached", async ({ request }) => {
@@ -38,9 +46,7 @@ test.describe("new version pop-up", () => {
   });
 
   test("Update now reloads the page", async ({ page }) => {
-    await page.route("**/api/version", (route) =>
-      route.fulfill({ json: { version: "9999.01.01", title: "Test release", notes: [] } }),
-    );
+    await page.route("**/api/version", (route) => route.fulfill({ json: { version: "9999.01.01", title: "Test release", notes: [] } }));
     await page.goto("/sign-in");
     await expect(page.getByTestId("update-dialog")).toBeVisible({ timeout: 10_000 });
     const reloaded = page.waitForEvent("load");

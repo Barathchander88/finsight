@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BuiltBy } from "@/components/brand/built-by";
 import { Logo } from "@/components/brand/logo";
 
 /**
@@ -17,6 +18,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-[400px]">{children}</div>
         </main>
         <p className="text-xs text-muted-foreground">Your records stay private to your account. FinSight never asks for bank logins.</p>
+        <BuiltBy className="mt-3" />
       </div>
       <aside
         aria-hidden

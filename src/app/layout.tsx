@@ -3,6 +3,7 @@ import { Anek_Latin } from "next/font/google";
 import { Providers } from "@/components/providers/providers";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { UpdateWatcher } from "@/components/pwa/update-watcher";
+import { STUDIO_NAME } from "@/components/brand/built-by";
 import "./globals.css";
 
 /** Anek Latin by Ek Type (Mumbai): one family, width axis for condensed figures. */
@@ -18,6 +19,9 @@ export const metadata: Metadata = {
   description:
     "Your personal finance analyst: income, spending, savings, net worth and what's coming up, calculated from your own records.",
   applicationName: "FinSight",
+  authors: [{ name: STUDIO_NAME }],
+  creator: STUDIO_NAME,
+  publisher: STUDIO_NAME,
   appleWebApp: { capable: true, title: "FinSight", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };

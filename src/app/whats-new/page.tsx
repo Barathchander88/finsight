@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BuiltBy } from "@/components/brand/built-by";
 import { Logo } from "@/components/brand/logo";
 import { CURRENT_RELEASE, RELEASES } from "@/lib/releases";
 
@@ -38,6 +39,9 @@ export default function WhatsNewPage() {
           ))}
         </ol>
       </main>
+      <footer className="mt-12 border-t pt-6">
+        <BuiltBy />
+      </footer>
     </div>
   );
 }
