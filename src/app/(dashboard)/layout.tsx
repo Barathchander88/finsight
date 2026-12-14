@@ -1,5 +1,6 @@
 import { type ReactNode, Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { ProductBanner } from "@/components/layout/product-banner";
 import { TopBarControls, TopBarControlsSkeleton } from "@/components/layout/top-bar-controls";
 import { getProfile, requireUser } from "@/lib/auth/dal";
 import { todayIn } from "@/lib/finance/dates";
@@ -18,6 +19,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </Suspense>
       }
     >
+      <Suspense fallback={null}>
+        <ProductBanner />
+      </Suspense>
       {children}
     </AppShell>
   );

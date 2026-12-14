@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { HOME_ROUTE, SIGN_IN_ROUTE, isAuthRoute, isProtected } from "@/constants/routes";
+import { isAdminId, isAdminPath } from "@/lib/admin/owner";
 import {
   cookieOptions,
   DEVICE_COOKIE,
@@ -21,7 +22,8 @@ import { carrySession, updateSession } from "@/lib/supabase/proxy";
  * 1. refreshes the Supabase session (cookie + no-store headers),
  * 2. sends signed-out visitors away from private areas,
  * 3. sends signed-in visitors past the sign-in pages,
- * 4. asks for the app-lock PIN on a device that has one (src/lib/pin/lock.ts).
+ * 4. asks for the app-lock PIN on a device that has one (src/lib/pin/lock.ts),
+ * 5. hides /admin from everyone but the owner.
  *
  * This is an optimistic gate for navigation. Authorisation is enforced again
  * where data is read (getClaims in the data access layer) and in the database
@@ -47,6 +49,17 @@ export async function proxy(request: NextRequest) {
 
   // "/" is the public home page for visitors; signed-in people go straight to the app.
   if (pathname === "/") return userId ? redirectTo(HOME_ROUTE) : response;
+
+  // Owner-only admin (src/lib/admin/owner.ts). Anyone else, signed in or not,
+  // gets the ordinary "page not found", so the panel's existence isn't revealed.
+  // The admin pages and actions check again on the server (requireAdmin).
+  if (isAdminPath(pathname)) {
+    if (!isAdminId(userId)) {
+      return carrySession(response, NextResponse.rewrite(new URL("/admin-unavailable", request.url), { status: 404 }));
+    }
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  }
 
   if (!userId && isProtected(pathname)) {
     if (pathname.startsWith("/api/")) {

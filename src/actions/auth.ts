@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { HOME_ROUTE, SIGN_IN_ROUTE, safeNextPath } from "@/constants/routes";
+import { getProductSettings } from "@/lib/settings/product";
 import { isSupabaseConfigured, siteUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema, newPasswordSchema, signInSchema, signUpSchema } from "@/lib/validation/auth";
@@ -51,6 +52,10 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the highlighted fields", fieldErrors: fieldErrors(parsed.error) };
+  // Owner switch (/admin/settings). Defaults to open if it can't be read.
+  if (!(await getProductSettings()).signupsOpen) {
+    return { ok: false, error: "FinSight isn't taking new accounts right now. If you already have one, sign in." };
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({

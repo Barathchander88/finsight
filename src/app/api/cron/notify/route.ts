@@ -5,6 +5,7 @@ import { profileFromRow } from "@/lib/data/rows";
 import { insertDueNotifications } from "@/lib/notifications/sync";
 import { payloadsFor } from "@/lib/push/payload";
 import { sendToUser } from "@/lib/push/send";
+import { readProductSettings } from "@/lib/settings/product";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadWorkspace } from "@/services/workspace";
 
@@ -37,6 +38,9 @@ export async function GET(request: Request) {
   if (!admin) return NextResponse.json({ error: { code: "not_configured", message: "Server key missing" } }, { status: 503 });
 
   const totals = { users: 0, alerts: 0, pushes: 0, devicesRemoved: 0, failures: 0 };
+  // Owner switch (/admin/settings): alerts still reach the inbox, phones get nothing.
+  const { pushPaused } = await readProductSettings(admin);
+  const run = await startRun(admin, new URL(request.url).pathname.endsWith("/evening") ? "notify-evening" : "notify-morning");
   for (let from = 0; ; from += PAGE) {
     const { data: profiles, error } = await admin
       .from("profiles")
@@ -44,7 +48,10 @@ export async function GET(request: Request) {
       .not("onboarding_completed_at", "is", null)
       .order("user_id")
       .range(from, from + PAGE - 1);
-    if (error) return NextResponse.json({ error: { code: "read_failed", message: "Profiles couldn't be read" }, totals }, { status: 500 });
+    if (error) {
+      await finishRun(admin, run, totals, "read_failed");
+      return NextResponse.json({ error: { code: "read_failed", message: "Profiles couldn't be read" }, totals }, { status: 500 });
+    }
 
     for (const row of profiles ?? []) {
       totals.users += 1;
@@ -58,7 +65,7 @@ export async function GET(request: Request) {
           continue;
         }
         totals.alerts += result.added.length;
-        const push = await sendToUser(admin, userId, payloadsFor(result.added));
+        const push = pushPaused ? { sent: 0, removed: 0 } : await sendToUser(admin, userId, payloadsFor(result.added));
         totals.pushes += push.sent;
         totals.devicesRemoved += push.removed;
       } catch {
@@ -68,5 +75,42 @@ export async function GET(request: Request) {
     }
     if (!profiles || profiles.length < PAGE) break;
   }
+  await finishRun(admin, run, totals, null);
   return NextResponse.json({ ok: true, totals });
+}
+
+type Totals = { users: number; alerts: number; pushes: number; devicesRemoved: number; failures: number };
+
+/**
+ * Run history for /admin/system-health (table cron_runs, totals only). Best
+ * effort: if the table is missing or the write fails, reminders still go out.
+ */
+async function startRun(admin: SupabaseClient, job: string): Promise<string | null> {
+  try {
+    const { data } = await admin.from("cron_runs").insert({ job }).select("id").single();
+    return (data as { id: string } | null)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function finishRun(admin: SupabaseClient, id: string | null, totals: Totals, errorCode: string | null): Promise<void> {
+  if (!id) return;
+  try {
+    await admin
+      .from("cron_runs")
+      .update({
+        finished_at: new Date().toISOString(),
+        ok: errorCode === null,
+        users: totals.users,
+        alerts: totals.alerts,
+        pushes: totals.pushes,
+        devices_removed: totals.devicesRemoved,
+        failures: totals.failures,
+        error_code: errorCode,
+      })
+      .eq("id", id);
+  } catch {
+    // History only; never fail the run over it.
+  }
 }

@@ -65,6 +65,7 @@ const SECTIONS = [
   { id: "data", label: "Your data" },
   { id: "app-lock", label: "App lock" },
   { id: "security", label: "Security" },
+  { id: "feedback", label: "Feedback" },
 ] as const;
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
@@ -92,7 +93,18 @@ const TIMEZONES = [
 ];
 const SAMPLE_DATE = "2026-04-01" as IsoDate;
 
-export function SettingsView({ profile, email, aiConfigured = false }: { profile: Profile; email: string | null; aiConfigured?: boolean }) {
+export function SettingsView({
+  profile,
+  email,
+  aiConfigured = false,
+  feedback,
+}: {
+  profile: Profile;
+  email: string | null;
+  aiConfigured?: boolean;
+  /** Settings → Feedback (rendered by the page, which loads the user's own messages). */
+  feedback?: React.ReactNode;
+}) {
   // Links such as /settings?section=notifications (from a bell reminder) open at that section.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("section");
@@ -103,7 +115,7 @@ export function SettingsView({ profile, email, aiConfigured = false }: { profile
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <nav aria-label="Settings sections" className="lg:sticky lg:top-24 lg:self-start">
         <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-          {SECTIONS.map((s) => (
+          {SECTIONS.filter((s) => s.id !== "feedback" || feedback).map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
@@ -147,6 +159,15 @@ export function SettingsView({ profile, email, aiConfigured = false }: { profile
         <Section id="security" title="Security" description="Your password and where you're signed in.">
           <SecurityControls />
         </Section>
+        {feedback && (
+          <Section
+            id="feedback"
+            title="Feedback"
+            description="Report a problem, ask a question or suggest an idea. Please don't include account numbers or amounts."
+          >
+            {feedback}
+          </Section>
+        )}
       </div>
     </div>
   );

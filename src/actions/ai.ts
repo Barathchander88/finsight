@@ -12,7 +12,8 @@
  */
 import { buildAnalystContext } from "@/lib/ai/context";
 import { pairTurns } from "@/lib/ai/history";
-import { askProvider, type HistoryTurn, isAiConfigured } from "@/lib/ai/provider";
+import { aiAvailable } from "@/lib/ai/available";
+import { askProvider, type HistoryTurn } from "@/lib/ai/provider";
 import { allowRequest } from "@/lib/ai/rate-limit";
 import { keepsHistory } from "@/lib/ai/retention";
 import { type AnalystAnswer, questionSchema } from "@/lib/ai/schema";
@@ -60,7 +61,7 @@ export async function askAnalystAction(question: unknown, conversationId?: unkno
       return { ok: false, error: "That's a lot of questions at once. Wait a minute and try again." };
 
     const w = await requireWorkspace();
-    const status = analystStatus({ mode: "live", configured: isAiConfigured(), ai: w.ai });
+    const status = analystStatus({ mode: "live", configured: await aiAvailable(), ai: w.ai });
 
     let answer = askFinSight(q.data, w, { previous: previousContext(context) });
     if (!answer.matched && status === "ready") {
