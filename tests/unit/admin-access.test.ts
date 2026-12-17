@@ -46,6 +46,24 @@ describe("owner list", () => {
     expect(isAdminPath("/admin-unavailable")).toBe(false);
     expect(isAdminPath("/settings")).toBe(false);
   });
+
+  it("sees through encoded, doubled and differently-cased admin paths", () => {
+    for (const path of [
+      "/%61dmin",
+      "/%2561dmin",
+      "/admin%2Fusers",
+      "/%61dmin/settings",
+      "//admin",
+      "/ADMIN",
+      "/Admin/Users",
+      "/%5Cadmin",
+    ]) {
+      expect(isAdminPath(path), path).toBe(true);
+    }
+    for (const path of ["/%61dmin-unavailable", "/administrator", "/%E0%A4%A", "/overview%2Fadmin"]) {
+      expect(isAdminPath(path), path).toBe(false);
+    }
+  });
 });
 
 describe("proxy: /admin gate", () => {
@@ -61,6 +79,14 @@ describe("proxy: /admin gate", () => {
       expect(res.headers.get("location"), path).toBeNull();
       expect(res.headers.get("x-middleware-rewrite"), path).toContain("/admin-unavailable");
     }
+  });
+
+  it("gives encoded admin paths the same 404 (they open admin pages too)", async () => {
+    for (const path of ["/%61dmin", "/admin%2Fusers", "/%61dmin/settings"]) {
+      expect((await run(path)).status, path).toBe(404);
+    }
+    session.userId = OTHER;
+    expect((await run("/%61dmin/audit-logs")).status).toBe(404);
   });
 
   it("shows other signed-in people the same 404", async () => {

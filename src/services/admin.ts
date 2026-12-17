@@ -373,7 +373,8 @@ export interface AdminAuditRow {
 
 export async function loadAdminAudit(db: SupabaseClient, action: string | null): Promise<AdminAuditRow[]> {
   let q = db.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(200);
-  if (action) q = q.eq("action", action);
+  // A filter shows the action and any failure that followed it.
+  if (action) q = q.in("action", [action, `${action}.failed`]);
   const { data, error } = await q;
   if (error) fail("Admin activity", error);
   return ((data ?? []) as Array<Record<string, unknown>>).map((r) => ({

@@ -54,3 +54,32 @@ export async function recordAdminAction(
   });
   if (error) throw new Error("The admin action couldn't be recorded, so it was not completed.");
 }
+
+/** Why an admin action didn't happen. Codes only: never error text or values. */
+export type AdminFailureReason = "not_found" | "already_sent" | "refused" | "db_error" | "error";
+
+/**
+ * Follows an action's audit row when the change itself then failed, so the
+ * log never shows an attempt as done. Best effort: the action has already
+ * failed, and a second failure to write must not hide the first.
+ */
+export async function recordAdminFailure(
+  db: SupabaseClient,
+  actorId: string,
+  action: string,
+  target: { type: string; id: string } | null,
+  reason: AdminFailureReason,
+): Promise<void> {
+  try {
+    const { error } = await db.from("admin_audit_logs").insert({
+      actor_id: actorId,
+      action: `${action}.failed`,
+      target_type: target?.type ?? null,
+      target_id: target?.id ?? null,
+      details: { reason },
+    });
+    if (error) console.error(JSON.stringify({ event: "admin_audit_failure_not_recorded", action, code: error.code }));
+  } catch {
+    console.error(JSON.stringify({ event: "admin_audit_failure_not_recorded", action }));
+  }
+}

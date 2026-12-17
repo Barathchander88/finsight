@@ -17,6 +17,11 @@ const ADMIN_PATHS = [
   "/admin/system-health",
   "/admin/audit-logs",
   "/admin/settings",
+  // Encoded forms open the same pages, so they must get the same 404.
+  "/%61dmin",
+  "/admin%2Fusers",
+  "/%61dmin/settings",
+  "/%2561dmin/audit-logs",
 ];
 
 test("signed-out visitors get a plain 404 for every admin page", async ({ request }) => {
@@ -25,7 +30,8 @@ test("signed-out visitors get a plain 404 for every admin page", async ({ reques
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status(), path).toBe(404);
     const html = await res.text();
-    for (const leak of ["FinSight admin", "Announcements", "System health", "admin_"]) expect(html, `${path} ${leak}`).not.toContain(leak);
+    for (const leak of ["FinSight admin", "Admin log", "Announcements", "System health", "admin_"])
+      expect(html, `${path} ${leak}`).not.toContain(leak);
   }
 });
 

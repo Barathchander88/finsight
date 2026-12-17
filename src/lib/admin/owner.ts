@@ -29,6 +29,28 @@ export function isAdminId(
   return parseAdminIds(raw).has(userId.toLowerCase());
 }
 
+/**
+ * The proxy sees the path as it was typed, but Next decodes it before picking
+ * a page: "/%61dmin" and "/admin%2Fusers" both open admin pages. So compare
+ * the decoded, slash-collapsed, lower-cased form (repeated decoding catches
+ * "%2561"). A path that can't be decoded is compared as typed.
+ */
+export function normalizeAdminPath(pathname: string): string {
+  let path = pathname;
+  for (let i = 0; i < 3; i++) {
+    let next: string;
+    try {
+      next = decodeURIComponent(path);
+    } catch {
+      break;
+    }
+    if (next === path) break;
+    path = next;
+  }
+  return path.replace(/[\\/]+/g, "/").toLowerCase();
+}
+
 export function isAdminPath(pathname: string): boolean {
-  return pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
+  const path = normalizeAdminPath(pathname);
+  return path === ADMIN_PREFIX || path.startsWith(`${ADMIN_PREFIX}/`);
 }

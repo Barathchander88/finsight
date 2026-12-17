@@ -31,7 +31,11 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 100) : "";
   const page = Math.max(1, Number.parseInt(typeof sp.page === "string" ? sp.page : "1", 10) || 1);
-  const { rows, total } = await loadUsers(db, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, search: q });
+  const { rows, total: pageTotal } = await loadUsers(db, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, search: q });
+  // The total rides on each returned row, so a page past the end has none:
+  // ask again for the first row to get the real count.
+  const pastEnd = rows.length === 0 && page > 1;
+  const total = pastEnd ? (await loadUsers(db, { limit: 1, offset: 0, search: q })).total : pageTotal;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const href = (p: number) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
 
@@ -58,7 +62,14 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
         {q && <> matching “{q}”</>}
       </p>
 
-      {rows.length === 0 ? (
+      {pastEnd && total > 0 ? (
+        <EmptyNote>
+          Page {page} is past the end of the list.{" "}
+          <Link href={href(pages)} className="font-medium text-foreground underline underline-offset-2">
+            Go to the last page (page {pages})
+          </Link>
+        </EmptyNote>
+      ) : rows.length === 0 ? (
         <EmptyNote>{q ? "No account matches that email." : "No accounts yet."}</EmptyNote>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
@@ -105,7 +116,7 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
         </div>
       )}
 
-      {pages > 1 && (
+      {pages > 1 && !pastEnd && (
         <nav aria-label="Pages" className="flex items-center gap-3 text-sm">
           {page > 1 ? (
             <Link href={href(page - 1)} className="rounded-md border px-3 py-1.5 hover:bg-muted">
